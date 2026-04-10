@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Maitino | Emisión Profesional</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+    <style>
+        :root {
+            --broadcast-red: #d0021b;
+            --studio-dark: #111111;
+            --surface: #ffffff;
+            --bg-color: #f4f4f7;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --border-subtle: #e5e5ea;
+            --shadow-elevation: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            width: 100%;
+            background: var(--surface);
+            padding: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand span {
+            color: var(--broadcast-red);
+        }
+
+        .tally-light {
+            width: 10px;
+            height: 10px;
+            background-color: #e5e5ea;
+            border-radius: 50%;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tally-light.live {
+            background-color: var(--broadcast-red);
+            box-shadow: 0 0 12px rgba(208, 2, 27, 0.6);
+        }
+
+        .studio-wrapper {
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .broadcast-card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow-elevation);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #fff;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f5f5f7;
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .status-badge.news {
+            background: #ffe5e5;
+            color: var(--broadcast-red);
+        }
+
+        .status-badge.live {
+            background: #e5f0ff;
+            color: #0066cc;
+        }
+
+        .status-badge.ad {
+            background: #fff4e5;
+            color: #cc7a00;
+        }
+
+        .status-badge.jingle {
+            background: #e5ffe5;
+            color: #009900;
+        }
+
+        .album-art {
+            width: 140px;
+            height: 140px;
+            background: #f5f5f7;
+            border-radius: 20px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #d1d1d6;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.03);
+            object-fit: cover;
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            object-fit: cover;
+        }
+
+        h2 {
+            margin: 0 0 8px 0;
+            font-size: 1.5rem;
+            letter-spacing: -0.8px;
+            color: var(--text-primary);
+        }
+
+        p.subtitle {
+            margin: 0 0 30px 0;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .clock-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--studio-dark);
+            letter-spacing: -2px;
+            margin-bottom: 30px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pwr-btn {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: none;
+            background: var(--studio-dark);
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .pwr-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .pwr-btn:active {
+            transform: scale(0.95);
+        }
+
+        .pwr-btn.active {
+            background: var(--broadcast-red);
+            box-shadow: 0 10px 30px rgba(208, 2, 27, 0.4);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            color: var(--text-secondary);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 4px;
+            background: #e5e5ea;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .schedule-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-elevation);
+        }
+
+        .schedule-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 10px;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f7;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-item.active {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .schedule-item.active .time {
+            color: var(--broadcast-red);
+        }
+
+        .time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="tally-light" id="tally"></div>
+            RADIO MAITINO <span></span>
+        </div>
+    </header>
+
+    <div class="studio-wrapper">
+        <div class="broadcast-card">
+            <div id="status-badge" class="status-badge">Radio Maitino</div>
+
+            <div class="album-art" id="art">
+                <i class="fas fa-wave-square"></i>
+            </div>
+
+            <h2 id="main-title">Radio Maitino</h2>
+            <p class="subtitle" id="sub-title">Sintonizar</p>
+
+            <div class="clock-display" id="clock">--:--:--</div>
+
+            <button class="pwr-btn" id="pwr-btn" onclick="toggleBroadcast()">
+                <i class="fas fa-power-off"></i>
+            </button>
+
+            <div class="volume-control">
+                <i class="fas fa-volume-down fa-xs"></i>
+                <input type="range" min="0" max="1" step="0.01" value="0.9" oninput="userVolume = this.value">
+                <i class="fas fa-volume-up fa-xs"></i>
+            </div>
+        </div>
+
+        <div class="schedule-card">
+            <div class="schedule-title">Parrilla Horaria</div>
+            <div id="schedule-list">
+                <div class="schedule-item">Sintonizando...</div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="deck-a" preload="auto"></audio>
+    <audio id="deck-b" preload="auto"></audio>
+    <audio id="external-live-audio" autoplay hidden></audio>
+
+    <script>
+        // --- 1. CONFIGURACIÓN ---
+        const CONFIG = {
+            api: "https://script.google.com/macros/s/AKfycbzoQfFFkwSOoZlnX73FKn8lEtbcRSEe6CYXPeuZ6tZPG5OsBuXivvvGtBJhGJhPC7GU/exec",
+            crossfadeDur: 3,
+            pollInterval: 5
+        };
+
+        const MASTER_ID = 'maitino-studio-host';
+
+        // --- 2. VARIABLES DE ESTADO ---
+        let systemOn = false;
+        let userVolume = 0.9;
+        let faderLevel = 1.0;
+        let currentSourceUrl = "";
+        let currentMode = 'FILLER';
+
+        let deckA = document.getElementById('deck-a');
+        let deckB = document.getElementById('deck-b');
+        let activeDeck = deckA;
+        let fadingDeck = null;
+        let fadeOutEndTime = 0;
+
+        let peerReceiver = null;
+        let externalLiveActive = false;
+        let liveDuckFader = 1.0;
+        let elLiveAudio = document.getElementById('external-live-audio');
+        let dataConn = null;
+
+        elLiveAudio.muted = true;
+
+        let library = {
+            news: null,
+            chimes: null,
+            hours: {},
+            breaking: null,
+            schedule: {},
+            filler: [],
+            jingles: [],
+            ads: []
+        };
+        let audioCtx = null;
+        let lastPipFired = -1;
+
+        const el = {
+            clock: document.getElementById('clock'),
+            title: document.getElementById('main-title'),
+            sub: document.getElementById('sub-title'),
+            art: document.getElementById('art'),
+            badge: document.getElementById('status-badge'),
+            tally: document.getElementById('tally'),
+            btn: document.getElementById('pwr-btn'),
+            sch: document.getElementById('schedule-list')
+        };
+
+        // --- 3. INICIALIZACIÓN ---
+        async function initSystem() {
+            await fetchData();
+            setInterval(fetchData, CONFIG.pollInterval * 1000);
+            initPeerReceiver();
+        }
+
+        function initPeerReceiver() {
+            if (peerReceiver && !peerReceiver.destroyed) return;
+
+            // Añadimos servidores STUN para garantizar conexión global
+            peerReceiver = new Peer({
+                config: {
+                    'iceServers': [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' }
+                    ]
+                }
+            });
+
+            peerReceiver.on('open', (id) => {
+                if (systemOn) maintainPersistentConnection();
+            });
+
+            peerReceiver.on('call', call => {
+                externalLiveActive = true;
+                call.answer();
+                call.on('stream', stream => {
+                    elLiveAudio.srcObject = stream;
+                    
+                    let playPromise = elLiveAudio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => console.log("Esperando interacción del usuario..."));
+                    }
+
+                    if (systemOn) {
+                        updateDisplay({
+                            title: "Emisión en directo",
+                            artist: "Desde el estudio principal de Radio Maitino",
+                            img: "https://ia601805.us.archive.org/18/items/post-de-instagram-dia-mundial-de-la-radio-minimalista-blanco-y-rojo/Post%20de%20Instagram%20D%C3%ADa%20Mundial%20de%20la%20Radio%20Minimalista%20Blanco%20y%20Rojo.png"
+                        }, "EN DIRECTO", "status-badge live");
+                    }
+                });
+
+                call.on('close', () => {
+                    externalLiveActive = false;
+                    elLiveAudio.srcObject = null;
+                    if(systemOn) broadcastLogic(); // Forzar actualización visual
+                });
+            });
+
+            peerReceiver.on('disconnected', () => {
+                peerReceiver.reconnect();
+            });
+        }
+
+        // NUEVO SISTEMA: Conexión persistente
+        function maintainPersistentConnection() {
+            if (!systemOn) return; 
+            if (dataConn && dataConn.open) return;
+
+            dataConn = peerReceiver.connect(MASTER_ID, { reliable: true });
+
+            dataConn.on('open', () => {
+                // Le decimos al estudio que estamos escuchando
+                dataConn.send({ command: 'check_live' });
+            });
+
+            dataConn.on('close', () => {
+                dataConn = null;
+                // Si se corta por mala conexión, intenta reconectar en 3 segundos
+                if(systemOn) setTimeout(maintainPersistentConnection, 3000); 
+            });
+
+            dataConn.on('error', () => {
+                dataConn = null;
+                if(systemOn) setTimeout(maintainPersistentConnection, 3000);
+            });
+        }
+
+        async function fetchData() {
+            try {
+                let res = await fetch(CONFIG.api, {
+                    redirect: 'follow'
+                });
+                if (!res.ok) throw new Error("Fallo red");
+                let data = await res.json();
+                processData(data);
+                updateScheduleUI();
+            } catch (e) {
+                console.log("Error de actualización");
+            }
+        }
+
+        function parseDays(dayStr) {
+            if (!dayStr && dayStr !== 0) return [];
+            let days = [];
+            let str = String(dayStr).trim();
+            if (str === "null" || str === "") return [];
+            let parts = str.split(',');
+            parts.forEach(p => {
+                if (p.includes('-')) {
+                    let limits = p.split('-');
+                    let start = parseInt(limits[0]);
+                    let end = parseInt(limits[1]);
+                    for (let i = start; i <= end; i++) days.push(i);
+                } else {
+                    days.push(parseInt(p));
+                }
+            });
+            return [...new Set(days)];
+        }
+
+        function processData(data) {
+            library = {
+                news: null, chimes: null, hours: {}, breaking: null,
+                schedule: {}, filler: [], jingles: [], ads: []
+            };
+            data.forEach(row => {
+                let item = formatItem(row);
+                if (item.type === 'news') library.news = item;
+                else if (item.type === 'chimes') library.chimes = item;
+                else if (item.type === 'hour') {
+                    let hourStr = String(item.hourRaw).trim();
+                    if (hourStr.includes('-')) {
+                        let limits = hourStr.split('-');
+                        let start = parseInt(limits[0]);
+                        let end = parseInt(limits[1]);
+                        for (let i = start; i <= end; i++) library.hours[i] = item;
+                    } else {
+                        let hVal = parseInt(hourStr);
+                        if (!isNaN(hVal)) library.hours[hVal] = item;
+                        else library.hours['default'] = item;
+                    }
+                } else if (item.type === 'breaking' || item.type === 'breaking_live') library.breaking = item;
+                else if (item.type === 'jingle') library.jingles.push(item);
+                else if (item.type === 'ad') library.ads.push(item);
+                else if (item.type === 'schedule' || item.type === 'live') {
+                    let days = parseDays(item.dayRaw);
+                    let hourStr = String(item.hourRaw || "").trim().replace(',', '.');
+                    
+                    // Modificación: Sanitizado de formatos de hora para interpretar reloj, fechas excel y decimales
+                    if (hourStr.includes('T') && hourStr.includes(':')) {
+                        let match = hourStr.match(/T(\d{2}):(\d{2})/);
+                        if (match) {
+                            hourStr = parseInt(match[1], 10) + ":" + parseInt(match[2], 10);
+                        }
+                    } else if (hourStr.includes(':')) {
+                        let parts = hourStr.split(':');
+                        hourStr = parseInt(parts[0], 10) + ":" + parseInt(parts[1], 10);
+                    }
+                    
+                    let hourKey = hourStr;
+                    days.forEach(d => {
+                        if (!library.schedule[d]) library.schedule[d] = {};
+                        library.schedule[d][hourKey] = item;
+                    });
+                } else {
+                    library.filler.push(item);
+                }
+            });
+        }
+
+        function formatItem(row) {
+            return {
+                src: parseLink(row.src),
+                title: row.title || "Emisión Continuada",
+                artist: row.artist || "Radio Maitino",
+                img: row.image || "",
+                dur: parseInt(row.duration) || 300,
+                type: (row.type || "filler").toLowerCase().trim(),
+                dayRaw: row.day,
+                hourRaw: row.hour
+            };
+        }
+
+        function parseLink(url) {
+            if (!url) return "";
+            let cleanUrl = url.trim();
+            if (cleanUrl.includes("drive.google")) {
+                let id = cleanUrl.match(/\/d\/(.+?)\//) || cleanUrl.match(/id=(.+?)(&|$)/);
+                return id ? `https://drive.google.com/uc?export=download&id=${id[1]}` : cleanUrl;
+            }
+            if (cleanUrl.includes("dropbox.com")) return cleanUrl.replace("dl=0", "raw=1");
+            if (cleanUrl.includes("archive.org/details/")) return cleanUrl.replace("/details/", "/download/");
+            return cleanUrl;
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playPip(duration) {
+            if (!audioCtx || audioCtx.state === 'suspended') return;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.value = 1000;
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            let now = audioCtx.currentTime;
+
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(userVolume, now + 0.005);
+            gain.gain.setValueAtTime(userVolume, now + duration - 0.005);
+            gain.gain.linearRampToValueAtTime(0.0001, now + duration);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function gestionarPips(m, s) {
+            let isApproachingHour = (m === 59 || m === 29);
+            let isExactHour = (m === 0 || m === 30);
+
+            if (!isApproachingHour && !isExactHour) {
+                lastPipFired = -1;
+                return;
+            }
+
+            if (isApproachingHour && s >= 55 && s <= 59) {
+                if (lastPipFired !== s) {
+                    lastPipFired = s;
+                    playPip(0.1);
+                }
+            } else if (isExactHour && s === 0) {
+                if (lastPipFired !== s) {
+                    lastPipFired = s;
+                    playPip(0.5);
+                }
+            }
+        }
+
+        function toggleBroadcast() {
+            if (!systemOn) {
+                initAudio();
+                deckA.play().catch(() => {});
+                deckA.pause();
+                deckB.play().catch(() => {});
+                deckB.pause();
+                systemOn = true;
+
+                if (!peerReceiver || peerReceiver.destroyed) {
+                    initPeerReceiver();
+                } else if (peerReceiver.disconnected) {
+                    peerReceiver.reconnect();
+                } else {
+                    maintainPersistentConnection(); // Llama a la nueva conexión
+                }
+
+                elLiveAudio.muted = false;
+
+                el.btn.classList.add('active');
+                el.tally.classList.add('live');
+                requestAnimationFrame(visualLoop);
+                setInterval(broadcastLogic, 250); 
+                broadcastLogic();
+            } else {
+                systemOn = false;
+                el.btn.classList.remove('active');
+                el.tally.classList.remove('live');
+                
+                activeDeck.pause();
+                activeDeck.removeAttribute('src'); 
+                activeDeck.load();
+
+                if (fadingDeck) {
+                    fadingDeck.pause();
+                    fadingDeck.removeAttribute('src');
+                    fadingDeck.load();
+                    fadingDeck = null;
+                }
+                
+                currentSourceUrl = ""; 
+
+                elLiveAudio.muted = true;
+
+                updateDisplay({
+                    title: "Emisión Detenida",
+                    artist: "Off Air",
+                    img: ""
+                }, "OFF", "status-badge");
+            }
+        }
+
+        function broadcastLogic() {
+            if (!systemOn) return;
+
+            const now = new Date();
+            const s = now.getSeconds();
+            const m = now.getMinutes();
+            const ms = now.getMilliseconds();
+            const secInHour = (m * 60) + s + (ms / 1000);
+            const h = now.getHours();
+            const d = now.getDay();
+
+            gestionarFaders(m, s, ms);
+            gestionarPips(m, s);
+
+            if (externalLiveActive) {
+                updateDisplay({
+                    title: "EMISIÓN EN DIRECTO",
+                    artist: "Desde el estudio de Radio Maitino",
+                    img: "https://ia601805.us.archive.org/18/items/post-de-instagram-dia-mundial-de-la-radio-minimalista-blanco-y-rojo/Post%20de%20Instagram%20D%C3%ADa%20Mundial%20de%20la%20Radio%20Minimalista%20Blanco%20y%20Rojo.png"
+                }, "EN DIRECTO", "status-badge live");
+                return; 
+            }
+
+            let nextItem = null;
+            let seekPos = 0;
+            let mode = 'FILLER';
+
+            let currentHourObj = isMidnight(now) ? library.chimes : (library.hours[h] || library.hours['default']);
+            let introDur = currentHourObj ? currentHourObj.dur : 0;
+            let newsDur = (library.news) ? library.news.dur : 0;
+            let adsDur = library.ads.reduce((acc, ad) => acc + ad.dur, 0);
+            let totalNewsAdsBlock = introDur + newsDur + adsDur;
+
+            let scheduledShow = null;
+            let showStartTime = 0;
+
+            if (library.schedule[d]) {
+                let maxStartSecs = -1;
+
+                for (let key in library.schedule[d]) {
+                    let item = library.schedule[d][key];
+                    let itemStartSecs = -1;
+
+                    if (key.includes(':')) {
+                        let parts = key.split(':');
+                        if (parseInt(parts[0], 10) === h) {
+                            itemStartSecs = parseInt(parts[1], 10) * 60;
+                        }
+                    } 
+                    else {
+                        let val = parseFloat(key);
+                        if (Math.floor(val) === h) {
+                            itemStartSecs = Math.round((val - h) * 3600);
+                        }
+                    }
+
+                    if (itemStartSecs !== -1 && itemStartSecs <= secInHour) {
+                        if (itemStartSecs > maxStartSecs) {
+                            maxStartSecs = itemStartSecs;
+                            scheduledShow = item;
+                            
+                            if (key.includes(':') || item.type === 'live') {
+                                showStartTime = itemStartSecs;
+                            } else {
+                                showStartTime = Math.max(itemStartSecs, totalNewsAdsBlock);
+                            }
+                        }
+                    }
+                }
+            }
+
+            let programRelativeTime = scheduledShow ? (secInHour - showStartTime) : 0;
+            let isLiveActiveNow = scheduledShow && scheduledShow.type === 'live' && secInHour >= showStartTime && programRelativeTime < scheduledShow.dur;
+
+            if (library.breaking) {
+                nextItem = library.breaking;
+                if (library.breaking.type === 'breaking_live') {
+                    seekPos = 0;
+                    mode = 'BREAKING_LIVE';
+                } else {
+                    seekPos = (Math.floor(Date.now() / 1000)) % Math.max(1, library.breaking.dur);
+                    mode = 'BREAKING';
+                }
+            } else if (isLiveActiveNow) { 
+                nextItem = scheduledShow;
+                seekPos = 0;
+                mode = 'LIVE';
+            } else if (secInHour < introDur + newsDur) {
+                if (secInHour < introDur) {
+                    nextItem = currentHourObj;
+                    seekPos = secInHour;
+                    mode = isMidnight(now) ? 'CHIMES' : 'HOUR';
+                } else {
+                    nextItem = library.news;
+                    seekPos = secInHour - introDur;
+                    mode = 'NEWS';
+                }
+            } else if (secInHour < totalNewsAdsBlock) {
+                let adCursor = secInHour - (introDur + newsDur);
+                for (let ad of library.ads) {
+                    if (adCursor < ad.dur) {
+                        nextItem = ad;
+                        seekPos = adCursor;
+                        mode = 'AD';
+                        break;
+                    }
+                    adCursor -= ad.dur;
+                }
+            } else {
+                if (scheduledShow && secInHour >= showStartTime && programRelativeTime < scheduledShow.dur) {
+                    nextItem = scheduledShow;
+                    if (scheduledShow.type === 'live') {
+                        seekPos = 0;
+                        mode = 'LIVE';
+                    } else {
+                        seekPos = programRelativeTime;
+                        mode = 'SHOW';
+                    }
+                } else {
+                    mode = 'FILLER';
+                    let fillerStartTime = scheduledShow ? showStartTime + scheduledShow.dur : totalNewsAdsBlock;
+                    if (secInHour < fillerStartTime) fillerStartTime = totalNewsAdsBlock;
+
+                    let relativeFillerTime = Math.max(0, secInHour - fillerStartTime);
+
+                    let sequence = [];
+                    let jCount = 0;
+                    let aCount = 0;
+
+                    library.filler.forEach((f, idx) => {
+                        sequence.push(f);
+                        if (idx % 2 === 0 && library.jingles.length > 0) {
+                            sequence.push(library.jingles[jCount % library.jingles.length]);
+                            jCount++;
+                        }
+                        if (idx % 4 === 0 && library.ads.length > 0) {
+                            sequence.push(library.ads[aCount % library.ads.length]);
+                            aCount++;
+                        }
+                    });
+
+                    if (sequence.length > 0) {
+                        let seqTotalDur = sequence.reduce((acc, i) => acc + Math.max(1, i.dur), 0);
+                        if (seqTotalDur > 0) {
+                            let cursor = relativeFillerTime % seqTotalDur;
+                            for (let item of sequence) {
+                                let safeDur = Math.max(1, item.dur);
+                                if (cursor < safeDur) {
+                                    nextItem = item;
+                                    seekPos = cursor;
+                                    if (item.type === 'jingle') mode = 'JINGLE';
+                                    else if (item.type === 'ad') mode = 'AD';
+                                    else mode = 'FILLER';
+                                    break;
+                                }
+                                cursor -= safeDur;
+                            }
+                        }
+                    }
+                }
+            }
+
+            currentMode = mode;
+            if (nextItem) ejecutarAudio(nextItem, seekPos, mode);
+        }
+
+        function isMidnight(date) {
+            return date.getHours() === 0;
+        }
+
+        function gestionarFaders(m, s, ms) {
+            let exactSec = s + (ms / 1000);
+
+            if (m === 59) {
+                if (exactSec >= 55 && exactSec < 58) faderLevel = 1.0 - ((exactSec - 55) / 3);
+                else if (exactSec >= 58) faderLevel = 0.0;
+                else faderLevel = 1.0;
+            } else if (m === 0) faderLevel = 1.0;
+            else if (m === 29 && exactSec >= 55) faderLevel = 1.0 - (0.4 * ((exactSec - 55) / 5));
+            else if (m === 30 && exactSec < 3) faderLevel = 0.6 + (0.4 * (exactSec / 3));
+            else faderLevel = 1.0;
+
+            let targetDuck = externalLiveActive ? 0.0 : 1.0;
+            if (liveDuckFader > targetDuck) liveDuckFader = Math.max(targetDuck, liveDuckFader - 0.05);
+            if (liveDuckFader < targetDuck) liveDuckFader = Math.min(targetDuck, liveDuckFader + 0.05);
+
+            elLiveAudio.volume = userVolume;
+
+            let baseVol = userVolume * faderLevel * liveDuckFader;
+            let nowSec = Date.now() / 1000;
+
+            if (fadingDeck) {
+                let fadeRem = fadeOutEndTime - nowSec;
+                if (fadeRem <= 0) {
+                    fadingDeck.pause();
+                    fadingDeck.removeAttribute('src');
+                    fadingDeck = null;
+                    activeDeck.volume = Math.max(0, Math.min(1, baseVol));
+                } else {
+                    let fadeRatio = fadeRem / CONFIG.crossfadeDur;
+                    fadingDeck.volume = Math.max(0, Math.min(1, baseVol * fadeRatio));
+                    activeDeck.volume = Math.max(0, Math.min(1, baseVol * (1 - fadeRatio)));
+                }
+            } else {
+                activeDeck.volume = Math.max(0, Math.min(1, baseVol));
+            }
+
+            if (externalLiveActive && liveDuckFader <= 0.01 && !activeDeck.paused) {
+                activeDeck.pause();
+            }
+        }
+
+        function ejecutarAudio(item, seek, mode) {
+            let label = 'RADIO MAITINO';
+            let style = '';
+
+            if (mode === 'BREAKING') {
+                label = 'ÚLTIMA HORA';
+                style = 'news';
+            } else if (mode === 'BREAKING_LIVE') {
+                label = 'CONEXIÓN EXTERNA';
+                style = 'live';
+            } else if (mode === 'CHIMES') {
+                label = 'MEDIANOCHE';
+                style = 'news';
+            } else if (mode === 'HOUR') {
+                label = 'SEÑAL HORARIA';
+                style = 'news';
+            } else if (mode === 'NEWS') {
+                label = 'BOLETÍN HORARIO';
+                style = 'news';
+            } else if (mode === 'LIVE') {
+                label = 'CONEXIÓN EXTERNA';
+                style = 'live';
+            } else if (mode === 'SHOW') {
+                label = 'EN DIRECTO';
+                style = 'live';
+            } else if (mode === 'AD') {
+                label = 'PUBLICIDAD';
+                style = 'ad';
+            } else if (mode === 'JINGLE') {
+                label = 'RADIO MAITINO';
+                style = 'jingle';
+            }
+
+            if (el.title.innerText !== item.title && !externalLiveActive) updateDisplay(item, label, `status-badge ${style}`);
+
+            if (!el.badge.className.includes(style) && !externalLiveActive) {
+                el.badge.className = `status-badge ${style}`;
+                el.badge.innerText = label;
+            }
+
+            let isFullyDucked = externalLiveActive && liveDuckFader <= 0.01;
+
+            if (currentSourceUrl !== item.src) {
+                currentSourceUrl = item.src;
+                fadingDeck = activeDeck;
+                fadeOutEndTime = (Date.now() / 1000) + CONFIG.crossfadeDur;
+                activeDeck = (activeDeck === deckA) ? deckB : deckA;
+
+                activeDeck.src = item.src;
+                activeDeck.load();
+
+                activeDeck.addEventListener('canplay', () => {
+                    if (mode === 'LIVE' || mode === 'BREAKING_LIVE') {
+                        activeDeck.currentTime = 0;
+                    } else {
+                        activeDeck.currentTime = seek;
+                    }
+
+                    if (!isFullyDucked) {
+                        let playPromise = activeDeck.play();
+                        if (playPromise !== undefined) {
+                            playPromise.catch(error => {
+                                setTimeout(() => activeDeck.play(), 1000); 
+                            });
+                        }
+                    }
+                }, {
+                    once: true
+                });
+            } else {
+                if (mode !== 'LIVE' && mode !== 'BREAKING_LIVE' && Math.abs(activeDeck.currentTime - seek) > 3.0 && activeDeck.readyState >= 1) {
+                    activeDeck.currentTime = seek;
+                }
+                if (activeDeck.paused && systemOn && !isFullyDucked) activeDeck.play().catch(e => {});
+            }
+        }
+
+        function updateDisplay(item, badgeTxt, badgeClass) {
+            el.title.innerText = item.title;
+            el.sub.innerText = item.artist;
+            el.badge.className = badgeClass;
+            el.badge.innerText = badgeTxt;
+            let iconHtml = `<i class="fas fa-${badgeClass.includes('news') ? 'globe-europe' : (badgeClass.includes('ad') ? 'bullhorn' : 'music')}"></i>`;
+            if (item.img && item.img.length > 5) {
+                let currentImg = el.art.querySelector('img');
+                if (!currentImg || currentImg.src !== item.img) {
+                    let imgEl = document.createElement('img');
+                    imgEl.src = item.img;
+                    imgEl.onerror = () => el.art.innerHTML = iconHtml;
+                    el.art.innerHTML = '';
+                    el.art.appendChild(imgEl);
+                }
+            } else {
+                if (!el.art.innerHTML.includes('<i')) el.art.innerHTML = iconHtml;
+            }
+        }
+
+        function updateScheduleUI() {
+            let now = new Date();
+            let html = '';
+            let newsDurMins = (library.news && library.news.dur) ? (library.news.dur / 60) : 0;
+
+            for (let i = 0; i < 3; i++) {
+                let futureDate = new Date(now.getTime() + (i * 60 * 60 * 1000));
+                let d = futureDate.getDay();
+                let hourSlot = futureDate.getHours();
+                let m = (i === 0) ? now.getMinutes() : 0;
+
+                // Modificación: Buscar todos los programas asignados a esta hora dinámicamente
+                let itemsInThisHour = [];
+                if (library.schedule[d]) {
+                    for (let key in library.schedule[d]) {
+                        let progMins = -1;
+                        if (key.includes(':')) {
+                            let parts = key.split(':');
+                            if (parseInt(parts[0], 10) === hourSlot) {
+                                progMins = parseInt(parts[1], 10);
+                            }
+                        } else {
+                            let val = parseFloat(key);
+                            if (Math.floor(val) === hourSlot) {
+                                progMins = Math.round((val - hourSlot) * 60);
+                            }
+                        }
+                        
+                        if (progMins !== -1) {
+                            itemsInThisHour.push({ 
+                                item: library.schedule[d][key], 
+                                mins: progMins 
+                            });
+                        }
+                    }
+                }
+
+                // Ordenar programas cronológicamente por su minuto de inicio
+                itemsInThisHour.sort((a, b) => a.mins - b.mins);
+
+                // Mantener el bloque visual base ":00" si no se programó nada exacto al inicio de la hora
+                if (!itemsInThisHour.some(p => p.mins === 0)) {
+                    let title = (i === 0 && m < newsDurMins) ? "Informativos Generales" : "Selección Musical";
+                    itemsInThisHour.unshift({
+                        item: { title: title },
+                        mins: 0
+                    });
+                }
+
+                // Renderizar los bloques detectados
+                for (let j = 0; j < itemsInThisHour.length; j++) {
+                    let prog = itemsInThisHour[j];
+                    let nextMins = (j + 1 < itemsInThisHour.length) ? itemsInThisHour[j+1].mins : 60;
+                    
+                    let isActive = (i === 0 && m >= prog.mins && m < nextMins);
+                    let activeClass = isActive ? 'active' : '';
+                    let minStr = prog.mins < 10 ? '0' + prog.mins : prog.mins;
+                    
+                    let title = prog.item.title;
+                    if (i === 0 && m < newsDurMins && prog.mins === 0) {
+                         title = "Informativos Generales"; 
+                    }
+                    
+                    html += `<div class="schedule-item ${activeClass}"><span>${title}</span><span class="time">${hourSlot}:${minStr}</span></div>`;
+                }
+            }
+            el.sch.innerHTML = html;
+        }
+
+        function visualLoop() {
+            if (systemOn) {
+                el.clock.innerText = new Date().toLocaleTimeString('es-ES');
+                if (new Date().getSeconds() === 0) updateScheduleUI();
+                requestAnimationFrame(visualLoop);
+            }
+        }
+
+        initSystem();
+    </script>
+</body>
+
+</html>
